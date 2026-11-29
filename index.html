@@ -1314,7 +1314,14 @@
       select.appendChild(opt);
     });
     select.addEventListener("change", function () {
-      s.category = select.value;
+      var newCategory = select.value;
+      if ((s.sellSignals || []).length && newCategory !== (s.category || "")) {
+        if (!window.confirm("銘柄区分を変更すると、チェック済みの売りシグナルがリセットされます。続けますか?")) {
+          select.value = s.category || "";
+          return;
+        }
+      }
+      s.category = newCategory;
       s.sellSignals = []; // 区分が変わると別の項目セットになるため、チェックをリセットする
       renderAll();
       if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "銘柄区分": s.category, "売りシグナル": encodeList(s.sellSignals) }, "銘柄");
@@ -1429,6 +1436,7 @@
         : summary.clearCount === summary.knownCount ? "var(--clear)"
         : summary.clearCount === 0 ? "var(--miss)" : "var(--partial)";
       summaryChip.style.background = chipColor;
+      if (chipColor === "var(--partial)") summaryChip.style.color = "var(--text)";
       summaryChip.textContent = summary.knownCount === 0 ? "数値基準未設定" : ("数値 " + summary.clearCount + "/" + summary.knownCount);
       tdSummary.appendChild(summaryChip);
       if (state.criteria.length) {
@@ -1446,6 +1454,7 @@
         var sellColor = sellSummary.triggered === 0 ? "var(--clear)"
           : sellSummary.triggered === sellSummary.total ? "var(--miss)" : "var(--partial)";
         sellChip.style.background = sellColor;
+        if (sellColor === "var(--partial)") sellChip.style.color = "var(--text)";
         sellChip.textContent = "売りシグナル " + sellSummary.triggered + "/" + sellSummary.total + "(" + s.category + ")";
         tdSummary.appendChild(document.createElement("br"));
         tdSummary.appendChild(sellChip);
