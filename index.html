@@ -1203,8 +1203,16 @@
   }
 
   // ---------- 売却シミュレーション(このブラウザ内の一時的な試算・保存はしない) ----------
+  // toISOString()はUTC基準のため、JST等UTCより進んだタイムゾーンでは深夜0時台〜朝にかけて
+  // 前日の日付になってしまう(他アプリの週次点検で見つかった不具合と同じパターン)。
+  // ローカルの年月日をそのまま組み立てることで回避する。
+  function localDateStr(d) {
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + mm + "-" + dd;
+  }
   function todayStr() {
-    return new Date().toISOString().slice(0, 10);
+    return localDateStr(new Date());
   }
   function ensureSellSim(s) {
     if (!s.sellSim) {
@@ -1216,7 +1224,7 @@
     var d = new Date(dateStr + "T00:00:00");
     if (isNaN(d.getTime())) return null;
     d.setDate(d.getDate() + (days || 0));
-    return d.toISOString().slice(0, 10);
+    return localDateStr(d);
   }
   function buildSellSimBlock(s) {
     var sim = ensureSellSim(s);
