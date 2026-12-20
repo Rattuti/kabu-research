@@ -1444,7 +1444,7 @@
         : summary.clearCount === summary.knownCount ? "var(--clear)"
         : summary.clearCount === 0 ? "var(--miss)" : "var(--partial)";
       summaryChip.style.background = chipColor;
-      if (chipColor === "var(--partial)") summaryChip.style.color = "var(--text)";
+      if (chipColor === "var(--partial)" || chipColor === "#9ca3af") summaryChip.style.color = "var(--text)";
       summaryChip.textContent = summary.knownCount === 0 ? "数値基準未設定" : ("数値 " + summary.clearCount + "/" + summary.knownCount);
       tdSummary.appendChild(summaryChip);
       if (state.criteria.length) {
