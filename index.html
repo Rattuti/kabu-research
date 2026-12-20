@@ -1073,7 +1073,9 @@
       rm.type = "button"; rm.className = "rm"; rm.textContent = "✕";
       rm.addEventListener("click", function () {
         state.stocks.forEach(function (s) {
-          s.customChecked = (s.customChecked || []).filter(function (n) { return n !== c.name; });
+          if ((s.customChecked || []).indexOf(c.name) === -1) return;
+          s.customChecked = s.customChecked.filter(function (n) { return n !== c.name; });
+          if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "カスタムチェック": encodeList(s.customChecked) }, "銘柄");
         });
         removeItem("criteria", c, "チェック項目");
       });
@@ -1421,18 +1423,18 @@
       tdCodeMarket.textContent = (s.code || "-") + " / " + s.market;
 
       var tdPer = metricCell("PER", s.per, function (v) {
-        s.per = v; renderAll();
-        if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "PER": s.per }, "銘柄");
+        s.per = v; s.lastReviewedDate = todayStr(); renderAll();
+        if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "PER": s.per, "date:最終確認日:start": s.lastReviewedDate }, "銘柄");
       }, state.thresholds.per, "le");
 
       var tdPbr = metricCell("PBR", s.pbr, function (v) {
-        s.pbr = v; renderAll();
-        if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "PBR": s.pbr }, "銘柄");
+        s.pbr = v; s.lastReviewedDate = todayStr(); renderAll();
+        if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "PBR": s.pbr, "date:最終確認日:start": s.lastReviewedDate }, "銘柄");
       }, state.thresholds.pbr, "le");
 
       var tdDiv = metricCell("配当利回り%", s.div, function (v) {
-        s.div = v; renderAll();
-        if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "配当利回り": s.div }, "銘柄");
+        s.div = v; s.lastReviewedDate = todayStr(); renderAll();
+        if (NOTION_ENABLED) notionUpdateSafe(s.notionId, { "配当利回り": s.div, "date:最終確認日:start": s.lastReviewedDate }, "銘柄");
       }, state.thresholds.div, "ge");
 
       var tdSummary = document.createElement("td");
